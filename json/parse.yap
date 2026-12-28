@@ -107,6 +107,7 @@ fn Json::Parse::String(ctx)
 
 fn Json::Parse::True(ctx)
 {
+	Json::Parse::Get(ctx, 3, Bool::FALSE);
 	put node = Chunk::New(Json::Node);
 	put node.Json::Node::TYPE = Json::Type::TRUE;
 	put node.Json::Node::DATA = Bool::TRUE;
@@ -114,6 +115,7 @@ fn Json::Parse::True(ctx)
 }
 fn Json::Parse::False(ctx)
 {
+	Json::Parse::Get(ctx, 4, Bool::FALSE);
 	put node = Chunk::New(Json::Node);
 	put node.Json::Node::TYPE = Json::Type::FALSE;
 	put node.Json::Node::DATA = Bool::FALSE;
@@ -121,6 +123,7 @@ fn Json::Parse::False(ctx)
 }
 fn Json::Parse::Null(ctx)
 {
+	Json::Parse::Get(ctx, 3, Bool::FALSE);
 	put node = Chunk::New(Json::Node);
 	put node.Json::Node::TYPE = Json::Type::NULL;
 	put node.Json::Node::DATA = Mem::NULL;

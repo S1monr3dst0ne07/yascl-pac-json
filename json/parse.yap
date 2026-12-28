@@ -129,7 +129,12 @@ fn Json::Parse::Number(ctx)
 		put digit = Json::Parse::Pop(ctx) + '0';
 		put x = (x * 10) + digit;
 	jump loop ~ Str::IsDigit(Json::Parse::Peek(ctx));
-	return digit;
+
+	put node = Chunk::New(Json::Node);
+	put node.Json::Node::TYPE = Json::Type::NUMBER;
+	put node.Json::Node::DATA = x;
+
+	return node;
 }
 
 

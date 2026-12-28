@@ -110,6 +110,7 @@ fn Json::Fmt(node)
 {
 	put ctx = Dyn::Create();
 	Json::Fmt::Node(ctx, node);
+	Dyn::Push(ctx, '\0');
 
 	put out = Str::Copy(Dyn::Ptr(ctx));
 	Dyn::Void(ctx);

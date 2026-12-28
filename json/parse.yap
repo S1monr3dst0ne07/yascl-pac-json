@@ -5,24 +5,54 @@ use "lib/ht.yap"
 seq Json::Parse::Ctx
 { SOURCE, INDEX }
 
-fn Json::Parse::GetOffset(ctx, offset)
+fn Json::Parse::Step(ctx)
+{
+	put idx = ctx.Json::Parse::Ctx::INDEX    ;
+	put ctx.Json::Parse::Ctx::INDEX = idx + 1;
+	return idx + 1;
+}
+
+fn Json::Parse::PopRaw(ctx)
 {
 	put src = ctx.Json::Parse::Ctx::SOURCE;
 	put idx = ctx.Json::Parse::Ctx::INDEX ;
 
-	lab again;
-		put char = src.idx;
-		put idx  = idx + 1;
-	jump again ~ char == ' ';
-	jump again ~ char == '\t';
-	jump again ~ char == '\n';
-	jump again ~ char == '\r';
+	Json::Parse::Step(ctx);
+	return src.idx;
+}
 
-	put ctx.Json::Parse::Ctx::INDEX = idx - offset;
+fn Json::Parse::WhiteSpace(ctx)
+{
+	put src = ctx.Json::Parse::Ctx::SOURCE;
+	put idx = ctx.Json::Parse::Ctx::INDEX ;
+	
+	lab loop;
+		put char = src.idx;
+		jump done ~ 
+			(char != ' ' ) &
+			(char != '\t') &
+			(char != '\n') &
+			(char != '\r') ;
+
+		put idx = Json::Parse::Step(ctx);
+		jump loop;
+	lab done;
+}
+
+fn Json::Parse::Peek(ctx)
+{
+	Json::Parse::WhiteSpace(ctx);
+	put src = ctx.Json::Parse::Ctx::SOURCE;
+	put idx = ctx.Json::Parse::Ctx::INDEX ;
+
+	return src.idx;
+}
+fn Json::Parse::Pop(ctx)
+{
+	put char = Json::Parse::Peek(ctx);
+	Json::Parse::Step(ctx);
 	return char;
 }
-fn Json::Parse::Peek(ctx) { return Json::Parse::GetOffset(ctx, 1); }
-fn Json::Parse::Pop(ctx)  { return Json::Parse::GetOffset(ctx, 0); }
 
 
 fn Json::Parse::RawString(ctx)
@@ -31,9 +61,11 @@ fn Json::Parse::RawString(ctx)
 
 	Json::Parse::Pop(ctx);
 	lab loop;
-		Dyn::Push(buffer, Json::Parse::Pop(ctx));
-	jump loop ~ Json::Parse::Peek(ctx) != '"';
-	Json::Parse::Pop(ctx);
+		put char = Json::Parse::PopRaw(ctx);
+		jump done ~ char == '"';
+		Dyn::Push(buffer, char);
+		jump loop;
+	lab done;
 
 	put out = Str::Copy(Dyn::Ptr(buffer));
 	Dyn::Void(buffer);

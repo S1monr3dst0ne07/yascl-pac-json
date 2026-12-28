@@ -5,7 +5,7 @@ fn main()
 {
 	put json = Json::Parse(FS::Read("test.json"));
 	put text = Json::Fmt(json);
-	print("%s", [text]);
+	print("%s\n", [text]);
 }
 
 

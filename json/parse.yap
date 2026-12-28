@@ -66,6 +66,7 @@ fn Json::Parse::RawString(ctx)
 		Dyn::Push(buffer, char);
 		jump loop;
 	lab done;
+	Dyn::Push(buffer, '\0');
 
 	put out = Str::Copy(Dyn::Ptr(buffer));
 	Dyn::Void(buffer);

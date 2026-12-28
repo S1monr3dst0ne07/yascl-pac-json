@@ -149,8 +149,8 @@ fn Json::Parse::False(ctx)
 fn Json::Parse::Null(ctx)
 {
 	put node = Chunk::New(Json::Node);
-	put node.Json::Node::TYPE = Json::Type::FALSE;
-	put node.Json::Node::DATA = Bool::FALSE;
+	put node.Json::Node::TYPE = Json::Type::NULL;
+	put node.Json::Node::DATA = Mem::NULL;
 	return node;
 }
 
@@ -158,8 +158,8 @@ fn Json::Parse::Number(ctx)
 {
 	put x = 0;
 	lab loop;
-		put digit = Json::Parse::Pop(ctx) + '0';
-		put x = (x * 10) + digit;
+		put char = Json::Parse::Pop(ctx);
+		put x = (x * 10) + (char - '0');
 	jump loop ~ Str::IsDigit(Json::Parse::Peek(ctx));
 
 	put node = Chunk::New(Json::Node);
